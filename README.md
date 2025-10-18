@@ -1,22 +1,23 @@
 # Project Chronos: The AI Archeologist
 
 ## Student Information
-**Name:** Konduru Pranav Suhas Reddy 
+**Name:** Konduru Pranav Suhas Reddy  
 **ID:** SE23UCSE093
 
 ## Project Description
-Project Chronos is a Python command-line application that reconstructs obscure digital text fragments from early internet culture using the Google Gemini API. The application analyzes incomplete text from old forums, chat logs, and websites, expands slang and abbreviations, and automatically searches for relevant contextual sources to help modern readers understand the original intent.
-It uses Gemini API for 3 calls:
-  1) Identify all keywords, analyze and reconstruct the fragment.
-  2) Search online for references based on reconstructed text and original fragment
-  3) Analyze all the URLs visited and output the top 3-5 relevant URLs to the recontruction context.
+Project Chronos is a Python command-line application that reconstructs obscure digital text fragments from early internet culture using the Google Gemini API. The application analyzes incomplete text from old forums, chat logs, and websites, expands slang and abbreviations, and automatically searches the web for relevant contextual sources to help modern readers understand the original intent.
+
+### Three-Stage AI Pipeline:
+1. **Text Reconstruction** - Uses Gemini to identify and expand slang, abbreviations, and cultural references into coherent, modern English
+2. **Web Search with Grounding** - Leverages Gemini's Google Search grounding feature to find authoritative web sources explaining the context
+3. **Intelligent URL Curation** - Uses Gemini to analyze and select the 3-5 most relevant URLs from all discovered sources
 
 ## Setup Instructions
 
 ### 1. Clone the Repository
 ```bash
-git clone [your-repository-url]
-cd ai-hub
+git clone https://github.com/kpsr01/AI-HUB.git
+cd AI-HUB
 ```
 
 ### 2. Install Dependencies
@@ -26,24 +27,12 @@ pip install -r requirements.txt
 
 ### 3. Set Up API Key
 1. Obtain a Google Gemini API key from [Google AI Studio]
-2. Set the API key as an environment variable:
-
-**Windows (PowerShell):**
-```powershell
-$env:GEMINI_API_KEY="your_api_key_here"
+2. Create a `.env` file in the project root directory:
+```
+GEMINI_API_KEY=your_api_key_here
 ```
 
-**Windows (Command Prompt):**
-```cmd
-set GEMINI_API_KEY=your_api_key_here
-```
-
-**Linux/Mac:**
-```bash
-export GEMINI_API_KEY="your_api_key_here"
-```
-
-Alternatively, you can create a `.env` file in the project root and load it using `python-dotenv`.
+**Note:** The `.env` file is automatically loaded by the application using `python-dotenv`.
 
 ## Usage Guide
 
@@ -79,32 +68,60 @@ python main.py "smh at the top 8 drama. ppl need to chill. g2g, ttyl."
 ## Project Structure
 
 ```
-ai-hub/
-├── main.py              # Main application entry point
-├── reconstructor.py     # Text reconstruction module
-├── searcher.py          # Contextual source search module
+AI-HUB/
+├── main.py              # Main application entry point and report formatter
+├── reconstructor.py     # Text reconstruction using Gemini AI
+├── searcher.py          # Web search with Google Search grounding
+├── url_sort.py          # Intelligent URL curation and filtering
 ├── requirements.txt     # Python dependencies
 ├── README.md            # Project documentation
-└── .env.example         # Example environment variables file
+└── .gitignore           # Git ignore rules (protects .env from being committed)
 ```
 
 ## How It Works
 
-1. **Text Reconstruction:** The application sends the fragmented text to Google Gemini with a specialized prompt that instructs it to act as "Chronos," an AI digital archeologist. The model reconstructs the text by expanding slang and abbreviations.
+### 1. Text Reconstruction (`reconstructor.py`)
+The application sends the fragmented text to Google Gemini 2.5 Flash with a specialized prompt. Acting as "Chronos," the AI:
+- Identifies all slang, abbreviations, and cultural references
+- Contextualizes them within early internet culture (1990-2009)
+- Reconstructs the fragment into a coherent, modern English sentence
 
-2. **Context Search:** Using the reconstructed text, the application makes a second API call to Gemini to identify and retrieve 3-5 authoritative URLs that explain the slang, cultural references, and context.
+### 2. Web Search with Grounding (`searcher.py`)
+Using Gemini's **Google Search grounding** feature, the application:
+- Automatically performs real-time Google searches based on the reconstructed text
+- Retrieves URLs from the grounding metadata (sources Gemini actually used)
+- Follows redirect URLs to extract clean, final destination URLs
+- Returns all unique URLs found by the search grounding
 
-3. **Report Generation:** The application formats the original fragment, reconstructed text, and contextual sources into a comprehensive "Reconstruction Report" displayed in the console.
+### 3. Intelligent URL Curation (`url_sort.py`)
+The application makes a final Gemini call to analyze all discovered URLs and:
+- Select only the 3-5 most essential sources
+- Prioritize authoritative sources (Wikipedia, major dictionaries, fandom wikis)
+- Ensure holistic relevance (broad context over single-word definitions)
+- Eliminate redundant URLs covering the same information
+
+### 4. Report Generation (`main.py`)
+The main script orchestrates the pipeline and formats the output into a comprehensive "Reconstruction Report" with:
+- The original fragmented text
+- The AI-reconstructed version
+- A curated list of 3-5 contextual source URLs
+
+## Technical Implementation
+
+### API Strategy
+- **Model:** Google Gemini 2.5 Flash
+- **SDK:** `google-genai` 
+- **Approach:** Sequential API calls for reliability
+- **Grounding:** Uses Google Search grounding tool for real-time web data
+
+
 
 ## Requirements
 
 - Python 3.7 or higher
 - Google Gemini API key
-- Internet connection
-
-## Notes
-
-- The application uses the `gemini-2.5-flash` model for text generation and searching with google search (grounded)
-- API calls are made sequentially for reliability
-- Maximum of 5 URLs are retrieved for contextual sources
-- No virtual environment is required for basic usage
+- Active internet connection
+- Dependencies:
+  - `google-genai` - Google Gemini API SDK
+  - `python-dotenv` - Environment variable management
+  - `requests` - HTTP library for URL resolution
